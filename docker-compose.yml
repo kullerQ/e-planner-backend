@@ -1,0 +1,52 @@
+services:
+  api: &main_app
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    image: e_planner_backend:${E_PLANNER_BACKEND_VERSION:-latest}
+    restart: always
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    environment:
+      E_PLANNER_BACKEND_HOST: 0.0.0.0
+      E_PLANNER_BACKEND_DB_HOST: e_planner_backend-db
+      E_PLANNER_BACKEND_DB_PORT: 5432
+      E_PLANNER_BACKEND_DB_USER: e_planner_backend
+      E_PLANNER_BACKEND_DB_PASS: e_planner_backend
+      E_PLANNER_BACKEND_DB_BASE: e_planner_backend
+
+  db:
+    image: postgres:18.1-bookworm
+    hostname: e_planner_backend-db
+    environment:
+      POSTGRES_PASSWORD: "e_planner_backend"
+      POSTGRES_USER: "e_planner_backend"
+      POSTGRES_DB: "e_planner_backend"
+    volumes:
+      - e_planner_backend-db-data:/var/lib/postgresql
+    restart: always
+    healthcheck:
+      test: pg_isready -U e_planner_backend
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  migrator:
+    <<: *main_app
+    restart: "no"
+    command: alembic upgrade head
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+
+volumes:
+  e_planner_backend-db-data:
+    name: e_planner_backend-db-data
