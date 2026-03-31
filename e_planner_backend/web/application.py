@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import UJSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from e_planner_backend.web.api.router import api_router
@@ -24,7 +23,6 @@ def get_app() -> FastAPI:
         docs_url=None,
         redoc_url=None,
         openapi_url="/api/openapi.json",
-        default_response_class=UJSONResponse,
     )
 
     # Main router for the API.
