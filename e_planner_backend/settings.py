@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     # Enable uvicorn reloading
     reload: bool = False
 
+    # CORS Settings
+    cors_origins: list[str] = []
+    cors_origins_regex: str | None = None
+    cors_headers: list[str] = []
+
     # Current environment
     environment: str = "dev"
 

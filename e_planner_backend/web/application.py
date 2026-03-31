@@ -1,8 +1,10 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from e_planner_backend.settings import settings
 from e_planner_backend.web.api.router import api_router
 from e_planner_backend.web.lifespan import lifespan_setup
 
@@ -23,6 +25,14 @@ def get_app() -> FastAPI:
         docs_url=None,
         redoc_url=None,
         openapi_url="/api/openapi.json",
+    )
+
+    # Middleware setup
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["*"],
+        allow_headers=settings.cors_headers,
     )
 
     # Main router for the API.
