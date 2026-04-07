@@ -1,6 +1,27 @@
-from sqlalchemy.orm import DeclarativeBase
+from datetime import datetime
+
+import sqlalchemy as sa
+from sqlalchemy import DateTime
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from e_planner_backend.db.meta import meta
+
+
+class TimestampMixin:
+    """Mixin for timestamp columns."""
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=sa.func.now(),
+        nullable=False,
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=sa.func.now(),
+        onupdate=sa.func.now(),
+        nullable=False,
+    )
 
 
 class Base(DeclarativeBase):
