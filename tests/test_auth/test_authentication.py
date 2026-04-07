@@ -1,7 +1,8 @@
-from e_planner_backend.db.models.user import User
 from fastapi import FastAPI
 from httpx import AsyncClient
 from starlette import status
+
+from e_planner_backend.db.models.user import User
 
 
 async def test_correct_credentials(
@@ -26,7 +27,7 @@ async def test_correct_credentials(
     )
 
     assert response.status_code == status.HTTP_200_OK
-    assert "token" in response.json()
+    assert "access_token" in response.json()
 
 
 async def test_wrong_password(

@@ -26,10 +26,7 @@ class AuthSettings(BaseModel):
 
     JWT_ALGORITHM: str
     JWT_SECRET_KEY: str
-    JWT_EXPIRATION: int = 5  # minutes
-
-    REFRESH_TOKEN_KEY: str
-    REFRESH_TOKEN_EXPIRATION: timedelta = timedelta(days=7)
+    JWT_EXPIRATION: timedelta = timedelta(days=7)
 
     SECURE_COOKIE: bool = True
 

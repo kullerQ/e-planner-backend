@@ -1,8 +1,9 @@
 import jwt
-from e_planner_backend.db.models.user import User
 from fastapi import FastAPI
 from httpx import AsyncClient
 from starlette import status
+
+from e_planner_backend.db.models.user import User
 
 
 async def test_correct_registration(client: AsyncClient, fastapi_app: FastAPI) -> None:
@@ -22,7 +23,7 @@ async def test_correct_registration(client: AsyncClient, fastapi_app: FastAPI) -
     )
 
     assert response.status_code == status.HTTP_201_CREATED
-    assert "token" in response.json()
+    assert "access_token" in response.json()
 
 
 async def test_valid_jwt(client: AsyncClient, fastapi_app: FastAPI) -> None:
@@ -43,10 +44,10 @@ async def test_valid_jwt(client: AsyncClient, fastapi_app: FastAPI) -> None:
     )
 
     assert response.status_code == status.HTTP_201_CREATED
-    assert "token" in response.json()
+    assert "access_token" in response.json()
 
     # Extract token
-    token = response.json()["token"]
+    token = response.json()["access_token"]
 
     assert token is not None
     assert isinstance(token, str)
@@ -80,7 +81,7 @@ async def test_dublicate_email(
     )
 
     assert response.status_code == status.HTTP_409_CONFLICT
-    assert "email" in response.json()["detail"]
+    assert response.json()["detail"] == "Email already registered"
 
 
 async def test_empty_body(client: AsyncClient, fastapi_app: FastAPI) -> None:

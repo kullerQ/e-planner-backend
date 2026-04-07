@@ -26,7 +26,7 @@ async def test_unauthenticated_logout(
     fastapi_app: FastAPI,
 ) -> None:
     """
-    Tests that logout without a token returns 401.
+    Tests that logout without a token returns 204.
 
     :param client: client for the app.
     :param fastapi_app: current FastAPI application.
@@ -34,4 +34,4 @@ async def test_unauthenticated_logout(
     url = fastapi_app.url_path_for("logout")
     response = await client.post(url)
 
-    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.status_code == status.HTTP_204_NO_CONTENT
