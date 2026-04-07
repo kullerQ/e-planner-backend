@@ -2,6 +2,9 @@ from collections.abc import AsyncGenerator
 from typing import Any
 
 import pytest
+from e_planner_backend.db.models.user import User
+from e_planner_backend.services.auth import create_access_token
+from e_planner_backend.services.security import hash_password
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
@@ -110,3 +113,22 @@ async def client(
         transport=ASGITransport(fastapi_app), base_url="http://test", timeout=2.0
     ) as ac:
         yield ac
+
+
+@pytest.fixture
+async def registered_user(dbsession: AsyncSession) -> User:
+    """Insert a user directly into the DB — no register endpoint involved."""
+    user = User(
+        name="test_user",
+        email="test@example.com",
+        hashed_password=hash_password("test_password"),
+    )
+    dbsession.add(user)
+    await dbsession.flush()
+    return user
+
+
+@pytest.fixture
+def user_token(registered_user: User) -> str:
+    """Generate a valid JWT for the registered user — no login endpoint involved."""
+    return create_access_token(str(registered_user.id))
