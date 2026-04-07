@@ -28,6 +28,8 @@ services:
       POSTGRES_PASSWORD: "e_planner_backend"
       POSTGRES_USER: "e_planner_backend"
       POSTGRES_DB: "e_planner_backend"
+    ports:
+      - "5432:5432"
     volumes:
       - e_planner_backend-db-data:/var/lib/postgresql
     restart: always
