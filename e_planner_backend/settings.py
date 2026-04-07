@@ -1,7 +1,9 @@
 import enum
+from datetime import timedelta
 from pathlib import Path
 from tempfile import gettempdir
 
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from yarl import URL
 
@@ -17,6 +19,19 @@ class LogLevel(enum.StrEnum):
     WARNING = "WARNING"
     ERROR = "ERROR"
     FATAL = "FATAL"
+
+
+class AuthSettings(BaseModel):
+    """Authentication configuration."""
+
+    JWT_ALGORITHM: str
+    JWT_SECRET_KEY: str
+    JWT_EXPIRATION: int = 5  # minutes
+
+    REFRESH_TOKEN_KEY: str
+    REFRESH_TOKEN_EXPIRATION: timedelta = timedelta(days=7)
+
+    SECURE_COOKIE: bool = True
 
 
 class Settings(BaseSettings):
@@ -67,9 +82,12 @@ class Settings(BaseSettings):
             path=f"/{self.db_base}",
         )
 
+    auth: AuthSettings
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_prefix="E_PLANNER_BACKEND_",
+        env_nested_delimiter="__",
         env_file_encoding="utf-8",
     )
 
