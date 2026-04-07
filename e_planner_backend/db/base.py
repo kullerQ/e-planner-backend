@@ -1,7 +1,9 @@
+import uuid
 from datetime import datetime
 
 import sqlalchemy as sa
 from sqlalchemy import DateTime
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from e_planner_backend.db.meta import meta
@@ -26,5 +28,12 @@ class TimestampMixin:
 
 class Base(DeclarativeBase):
     """Base for all models."""
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=sa.text("gen_random_uuid()"),
+    )
 
     metadata = meta
