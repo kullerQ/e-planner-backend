@@ -23,11 +23,7 @@ async def test_update_password(
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
-        json={"password": "newpassword"},
+        json={"currentPassword": "test_password", "newPassword": "newpassword"},
     )
 
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()
-    assert data["name"] == registered_user.name
-    assert data["email"] == registered_user.email
-    assert "preferences" in data

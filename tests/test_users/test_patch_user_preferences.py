@@ -19,20 +19,22 @@ async def test_update_single_preference(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
-    default_preferences = registered_user.preferences
-    default_preferences["defaultPriority"] = "high"
 
-    url = fastapi_app.url_path_for("update_profile")
+    default_preferences = registered_user.preferences.copy()
+    new_preferences = registered_user.preferences.copy()
+    new_preferences["defaultPriority"] = "high"
+
+    url = fastapi_app.url_path_for("update_preferences")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
-        json={"preferences": {"defaultPriority": "high"}},
+        json={"defaultPriority": "high"},
     )
 
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
-    assert data["preferences"] == default_preferences
-    assert data["preferences"] != registered_user.preferences
+    assert data["preferences"] == new_preferences
+    assert data["preferences"] != default_preferences
 
 
 async def test_update_dashboard_layout(
@@ -49,21 +51,23 @@ async def test_update_dashboard_layout(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
+    default_preferences = registered_user.preferences.copy()
+
     first_dashboard_layout = []
     layout_item = {"widgetId": "clock", "col": 1, "row": 1, "colSpan": 3, "rowSpan": 2}
     first_dashboard_layout.append(layout_item)
 
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_preferences")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
-        json={"preferences": {"dashboardLayout": first_dashboard_layout}},
+        json={"dashboardLayout": first_dashboard_layout},
     )
 
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
-    assert data["preferences"] == first_dashboard_layout
-    assert data["preferences"] != registered_user.preferences
+    assert data["preferences"]["dashboardLayout"] == first_dashboard_layout
+    assert data["preferences"] != default_preferences
 
     second_dashboard_layout = []
     layout_item = {
@@ -75,18 +79,18 @@ async def test_update_dashboard_layout(
     }
     second_dashboard_layout.append(layout_item)
 
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_preferences")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
-        json={"preferences": {"dashboardLayout": second_dashboard_layout}},
+        json={"dashboardLayout": second_dashboard_layout},
     )
 
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
-    assert data["preferences"] == second_dashboard_layout
-    assert data["preferences"] != first_dashboard_layout
-    assert data["preferences"] != registered_user.preferences
+    assert data["preferences"]["dashboardLayout"] == second_dashboard_layout
+    assert data["preferences"]["dashboardLayout"] != first_dashboard_layout
+    assert data["preferences"] != default_preferences
 
 
 async def test_update_preferences_with_empty_body(
@@ -103,7 +107,7 @@ async def test_update_preferences_with_empty_body(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_preferences")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
@@ -127,11 +131,11 @@ async def test_update_preferences_with_invalid_priority(
     :param fastapi_app: current FastAPI application.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_preferences")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
-        json={"preferences": {"defaultPriority": "invalid"}},
+        json={"defaultPriority": "invalid"},
     )
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
@@ -149,11 +153,11 @@ async def test_update_preferences_with_invalid_week_start(
     :param fastapi_app: current FastAPI application.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_preferences")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
-        json={"preferences": {"weekStartsOn": "invalid"}},
+        json={"weekStartsOn": "invalid"},
     )
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY

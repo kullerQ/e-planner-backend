@@ -19,7 +19,7 @@ async def test_update_email(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_email")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
@@ -47,7 +47,7 @@ async def test_update_to_empty_email(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_email")
     response = await client.patch(
         url, headers={"Authorization": f"Bearer {user_token}"}, json={"email": ""}
     )
@@ -69,7 +69,7 @@ async def test_update_to_invalid_email(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_email")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
@@ -93,7 +93,7 @@ async def test_update_to_current_email(
     :param registered_user: pre-created user inserted directly into DB.
     :param user_token: valid JWT for the registered user.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_email")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
@@ -123,11 +123,11 @@ async def test_update_to_taken_email(
     :param user_token: valid JWT for the registered user.
     :param second_registered_user: second pre-created user whose email is already taken.
     """
-    url = fastapi_app.url_path_for("update_profile")
+    url = fastapi_app.url_path_for("update_email")
     response = await client.patch(
         url,
         headers={"Authorization": f"Bearer {user_token}"},
         json={"email": second_registered_user.email},
     )
 
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == status.HTTP_409_CONFLICT
