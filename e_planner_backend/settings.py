@@ -81,6 +81,10 @@ class Settings(BaseSettings):
 
     auth: AuthSettings
 
+    allowed_avatar_extensions: frozenset[str] = frozenset(
+        {"image/jpeg", "image/png", "image/webp", "image/gif"}
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_prefix="E_PLANNER_BACKEND_",

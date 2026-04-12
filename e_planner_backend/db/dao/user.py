@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,6 +32,15 @@ class UserDAO:
         user = User(email=email, hashed_password=hashed_password, name=name)
         self.session.add(user)
         await self.session.flush()
+        return user
+
+    async def update(self, user: User, **kwargs: Any) -> User:
+        """Update user fields."""
+        if user:
+            for key, value in kwargs.items():
+                if hasattr(user, key):
+                    setattr(user, key, value)
+            await self.session.flush()
         return user
 
 
