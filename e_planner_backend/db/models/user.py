@@ -1,7 +1,7 @@
 import copy
 from typing import Any
 
-from sqlalchemy import Text, text
+from sqlalchemy import String, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -20,10 +20,10 @@ class User(Base, TimestampMixin):
 
     __tablename__ = "users"
 
-    name: Mapped[str] = mapped_column(Text(), nullable=False)
-    email: Mapped[str] = mapped_column(Text(), unique=True, nullable=False)
-    hashed_password: Mapped[str] = mapped_column(Text(), nullable=False)
-    avatar_url: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    avatar_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     preferences: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
         nullable=False,
