@@ -29,6 +29,8 @@ class TimestampMixin:
 class Base(DeclarativeBase):
     """Base for all models."""
 
+    __mapper_args__ = {"eager_defaults": True}  # noqa: RUF012
+
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
