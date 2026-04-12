@@ -1,9 +1,10 @@
 """Fixtures for users endpoint tests."""
 
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from e_planner_backend.db.models.user import User
 from e_planner_backend.services.security import hash_password
-from sqlalchemy.ext.asyncio import AsyncSession
 
 
 @pytest.fixture

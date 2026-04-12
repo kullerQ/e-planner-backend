@@ -1,7 +1,8 @@
-from e_planner_backend.db.models.user import User
 from fastapi import FastAPI
 from httpx import AsyncClient
 from starlette import status
+
+from e_planner_backend.db.models.user import User
 
 
 async def test_update_password(
