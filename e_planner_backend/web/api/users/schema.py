@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from pydantic.alias_generators import to_camel
+
+from e_planner_backend.enums import TaskPriority, TaskStatus, WeekStartsOn
 
 
 class _DashboardWidget(BaseModel):
@@ -33,9 +35,9 @@ class _UserPreferences(BaseModel):
         populate_by_name=True,
     )
 
-    default_priority: Literal["critical", "high", "medium", "low"] | None
-    default_status: Literal["todo", "in_progress", "delayed", "completed", "cancelled"]
-    week_starts_on: Literal["monday", "sunday"]
+    default_priority: TaskPriority | None
+    default_status: TaskStatus
+    week_starts_on: WeekStartsOn
     dashboard_layout: list[_DashboardWidget]
 
 
@@ -89,11 +91,9 @@ class UpdatePreferencesRequest(BaseModel):
         populate_by_name=True,
     )
 
-    default_priority: Literal["critical", "high", "medium", "low"] | None = None
-    default_status: (
-        Literal["todo", "in_progress", "delayed", "completed", "cancelled"] | None
-    ) = None
-    week_starts_on: Literal["monday", "sunday"] | None = None
+    default_priority: TaskPriority | None = None
+    default_status: TaskStatus | None = None
+    week_starts_on: WeekStartsOn | None = None
     dashboard_layout: list[_DashboardWidget] | None = None
 
 
