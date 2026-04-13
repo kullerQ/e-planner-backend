@@ -1,12 +1,19 @@
+from __future__ import annotations
+
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from e_planner_backend.db.base import Base, TimestampMixin
 from e_planner_backend.enums import TaskPriority, TaskStatus
+
+if TYPE_CHECKING:
+    from e_planner_backend.db.models.task_group import TaskGroup
+    from e_planner_backend.db.models.task_tag import TaskTag
 
 
 class Task(Base, TimestampMixin):
@@ -52,3 +59,6 @@ class Task(Base, TimestampMixin):
     deleted_auto_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+    task_tags: Mapped[list[TaskTag]] = relationship("TaskTag", back_populates="task")
+    group: Mapped[TaskGroup | None] = relationship("TaskGroup")
