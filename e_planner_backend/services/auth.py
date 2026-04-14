@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 import jwt
-from fastapi import HTTPException, status
 
+from e_planner_backend.exceptions import ExpiredTokenError, InvalidTokenError
 from e_planner_backend.settings import settings
 
 
@@ -22,7 +22,11 @@ def create_access_token(subject: str) -> str:
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
-    """Decode and verify an access token. Raises HTTP 401 on failure."""
+    """
+    Decode and verify an access token.
+
+    Raises ExpiredTokenError or InvalidTokenError on failure.
+    """
 
     try:
         payload = jwt.decode(
@@ -34,14 +38,6 @@ def decode_access_token(token: str) -> dict[str, Any]:
             raise ValueError("Wrong token type")
         return payload
     except jwt.ExpiredSignatureError as err:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token has expired",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from err
+        raise ExpiredTokenError("Token has expired") from err
     except (jwt.InvalidTokenError, ValueError) as err:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from err
+        raise InvalidTokenError("Invalid token") from err
