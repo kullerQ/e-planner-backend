@@ -15,6 +15,10 @@ async def get_db_session(request: Request) -> AsyncGenerator[AsyncSession]:
 
     try:
         yield session
-    finally:
+    except Exception:
+        await session.rollback()
+        raise
+    else:
         await session.commit()
+    finally:
         await session.close()
