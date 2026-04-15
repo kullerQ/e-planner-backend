@@ -1,3 +1,5 @@
+"""Global shared fixtures for backend test suite."""
+
 from collections.abc import AsyncGenerator
 from typing import Any
 
