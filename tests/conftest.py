@@ -2,9 +2,6 @@ from collections.abc import AsyncGenerator
 from typing import Any
 
 import pytest
-from e_planner_backend.db.models.user import User
-from e_planner_backend.services.auth import create_access_token
-from e_planner_backend.services.security import hash_password
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
@@ -15,7 +12,10 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from e_planner_backend.db.dependencies import get_db_session
+from e_planner_backend.db.models.user import User
 from e_planner_backend.db.utils import create_database, drop_database
+from e_planner_backend.services.auth import create_access_token
+from e_planner_backend.services.security import hash_password
 from e_planner_backend.settings import settings
 from e_planner_backend.web.application import get_app
 
@@ -132,3 +132,22 @@ async def registered_user(dbsession: AsyncSession) -> User:
 def user_token(registered_user: User) -> str:
     """Generate a valid JWT for the registered user — no login endpoint involved."""
     return create_access_token(str(registered_user.id))
+
+
+@pytest.fixture
+async def second_registered_user(dbsession: AsyncSession) -> User:
+    """Insert a second user directly into the DB for conflict/taken-email scenarios."""
+    user = User(
+        name="second_user",
+        email="second@example.com",
+        hashed_password=hash_password("test_password"),
+    )
+    dbsession.add(user)
+    await dbsession.flush()
+    return user
+
+
+@pytest.fixture
+def second_user_token(second_registered_user: User) -> str:
+    """Generate a valid JWT for the second registered user."""
+    return create_access_token(str(second_registered_user.id))
