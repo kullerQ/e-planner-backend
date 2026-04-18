@@ -23,7 +23,7 @@ class User(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
-    avatar_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    avatar_url: Mapped[str] = mapped_column(String(2048), nullable=True)
     preferences: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
         nullable=False,

@@ -32,34 +32,32 @@ class Task(Base, TimestampMixin):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
-    group_id: Mapped[uuid.UUID | None] = mapped_column(
+    group_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("task_groups.id", ondelete="SET NULL"),
         nullable=True,
     )
     title: Mapped[str] = mapped_column(String(500), nullable=False)
-    notes: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    notes: Mapped[str] = mapped_column(Text(), nullable=True)
     status: Mapped[TaskStatus] = mapped_column(
         String(50), nullable=False, default=TaskStatus.TODO
     )
     priority: Mapped[TaskPriority] = mapped_column(
         String(50), nullable=False, default=TaskPriority.MEDIUM
     )
-    color_hex: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    color_hex: Mapped[str] = mapped_column(String(7), nullable=True)
     color_inherited: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    due_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    completed_at: Mapped[datetime | None] = mapped_column(
+    due_date: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    deleted_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    deleted_auto_at: Mapped[datetime | None] = mapped_column(
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_auto_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
 
     task_tags: Mapped[list[TaskTag]] = relationship("TaskTag", back_populates="task")
-    group: Mapped[TaskGroup | None] = relationship("TaskGroup")
+    group: Mapped[TaskGroup] = relationship("TaskGroup")

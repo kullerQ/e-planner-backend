@@ -1,3 +1,4 @@
+import uuid
 from typing import Any
 
 from fastapi import Depends
@@ -14,7 +15,7 @@ class UserDAO:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get_by_id(self, user_id: str) -> User | None:
+    async def get_by_id(self, user_id: uuid.UUID) -> User | None:
         """Get user by ID."""
 
         result = await self.session.execute(select(User).where(User.id == user_id))
