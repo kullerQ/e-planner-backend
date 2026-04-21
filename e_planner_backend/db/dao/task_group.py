@@ -1,20 +1,20 @@
 import uuid
 from collections.abc import Sequence
-from typing import Any
 
 from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from e_planner_backend.db.dao.base import BaseDAO
 from e_planner_backend.db.dependencies import get_db_session
 from e_planner_backend.db.models.task_group import TaskGroup
 
 
-class TaskGroupDAO:
+class TaskGroupDAO(BaseDAO[TaskGroup]):
     """Data Access Object for TaskGroup model."""
 
     def __init__(self, session: AsyncSession) -> None:
-        self.session = session
+        super().__init__(session)
 
     async def get_by_id(
         self, user_id: uuid.UUID, task_group_id: uuid.UUID
@@ -62,15 +62,6 @@ class TaskGroupDAO:
         self.session.add(task_group)
         await self.session.flush()
         await self.session.refresh(task_group, ["order"])
-        return task_group
-
-    async def update(self, task_group: TaskGroup, **kwargs: Any) -> TaskGroup:
-        """Update task group fields. Skips None values."""
-        if task_group:
-            for key, value in kwargs.items():
-                if hasattr(task_group, key) and value is not None:
-                    setattr(task_group, key, value)
-            await self.session.flush()
         return task_group
 
     async def delete(self, task_group: TaskGroup, cascade: bool = False) -> None:
