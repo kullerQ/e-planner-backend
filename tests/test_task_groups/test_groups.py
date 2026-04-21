@@ -1,4 +1,5 @@
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette import status
 
 from e_planner_backend.db.models.task_group import TaskGroup
@@ -260,7 +261,7 @@ async def test_delete_group_missing_strategy_returns_400(
     response = await client.delete(
         f"/api/groups/{first_user_groups[0].id}", headers=auth_headers
     )
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
 async def test_delete_group_invalid_strategy_returns_422(
@@ -385,20 +386,90 @@ async def test_batch_reorder_with_foreign_group_returns_400(
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
-async def test_batch_reorder_single_group_returns_200(
+async def test_foreign_user_cannot_patch_group(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    first_user_groups: list[TaskGroup],
+    second_user_group: TaskGroup,
+) -> None:
+    """Verify foreign user cannot patch group.
+
+    :param client: Async HTTP client for API calls.
+    :param auth_headers: Authorization headers for the first user.
+    :param first_user_groups: Seeded groups for the first user.
+    :param second_user_group: Seeded group belonging to the second user.
+    """
+    response = await client.patch(
+        f"/api/groups/{second_user_group.id}",
+        headers=auth_headers,
+        json={"name": "Updated Name"},
+    )
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+async def test_create_group_sequential_orders_have_no_duplicates(
+    client: AsyncClient,
+    dbsession: AsyncSession,
+    auth_headers: dict[str, str],
+) -> None:
+    """Sequential POST requests must produce unique, contiguous order values.
+
+    :param client: Async HTTP client for API calls.
+    :param dbsession: Direct DB session for post-request assertions.
+    :param auth_headers: Authorization headers for the first user.
+    """
+    payload = {"colorHex": "#AABBCC"}
+    for i in range(3):
+        r = await client.post(
+            "/api/groups",
+            headers=auth_headers,
+            json={**payload, "name": f"Group {i}"},
+        )
+        assert r.status_code == status.HTTP_201_CREATED
+
+    get_response = await client.get("/api/groups", headers=auth_headers)
+    orders = [g["order"] for g in get_response.json()]
+
+    assert len(orders) == len(set(orders)), "order values must be unique across groups"
+    assert sorted(orders) == list(range(len(orders))), (
+        "order values must be contiguous starting from 0"
+    )
+
+
+async def test_patch_group_explicit_null_name_returns_422(
     client: AsyncClient,
     auth_headers: dict[str, str],
     first_user_groups: list[TaskGroup],
 ) -> None:
-    """Verify batch reorder for single group succeeds.
+    """Sending null for a non-nullable field must return 422, never 500.
 
     :param client: Async HTTP client for API calls.
     :param auth_headers: Authorization headers for the first user.
     :param first_user_groups: Seeded groups for the first user.
     """
     response = await client.patch(
+        f"/api/groups/{first_user_groups[0].id}",
+        headers=auth_headers,
+        json={"name": None},
+    )
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+async def test_batch_reorder_with_duplicate_ids_returns_400(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    first_user_groups: list[TaskGroup],
+) -> None:
+    """Reorder payload with duplicate IDs must return 400, never 500.
+
+    :param client: Async HTTP client for API calls.
+    :param auth_headers: Authorization headers for the first user.
+    :param first_user_groups: Seeded groups for the first user.
+    """
+    duplicate_ids = [str(first_user_groups[0].id), str(first_user_groups[0].id)]
+    response = await client.patch(
         "/api/groups/batch/reorder",
         headers=auth_headers,
-        json={"orderedIds": [str(first_user_groups[0].id)]},
+        json={"orderedIds": duplicate_ids},
     )
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY

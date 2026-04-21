@@ -8,8 +8,6 @@ import pytest
 
 from e_planner_backend.settings import settings
 
-pytest_plugins = ("tests.fixtures.task_domain",)
-
 
 @pytest.fixture
 def expired_token_for_subject() -> Callable[[str], str]:

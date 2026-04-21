@@ -21,6 +21,8 @@ from e_planner_backend.services.security import hash_password
 from e_planner_backend.settings import settings
 from e_planner_backend.web.application import get_app
 
+pytest_plugins = ("tests.fixtures.task_domain",)
+
 
 @pytest.fixture(scope="session")
 def anyio_backend() -> str:

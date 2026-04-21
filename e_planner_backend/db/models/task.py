@@ -49,7 +49,7 @@ class Task(Base, TimestampMixin):
     color_inherited: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    due_date: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    due_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

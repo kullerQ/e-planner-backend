@@ -5,6 +5,7 @@ from e_planner_backend.web.api import (
     auth,
     docs,
     echo,
+    groups,
     monitoring,
     users,
 )
@@ -19,5 +20,11 @@ api_router.include_router(
     users.router,
     prefix="/users",
     tags=["users"],
+    dependencies=[Depends(get_current_user)],
+)
+api_router.include_router(
+    groups.router,
+    prefix="/groups",
+    tags=["groups"],
     dependencies=[Depends(get_current_user)],
 )
