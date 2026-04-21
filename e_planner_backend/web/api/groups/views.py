@@ -19,36 +19,36 @@ router = APIRouter()
 
 
 @router.get("", status_code=status.HTTP_200_OK)
-async def get_task_groups(
+async def get_groups(
     current_user: User = Depends(get_current_user),
     dao: TaskGroupDAO = Depends(get_task_group_dao),
 ) -> list[TaskGroupResponse]:
     """Get all task groups for current user."""
 
-    task_groups = await dao.get_all_by_user_id(current_user.id)
+    groups = await dao.get_all_by_user_id(current_user.id)
 
     result: list[TaskGroupResponse] = [
-        TaskGroupResponse.model_validate(group) for group in task_groups
+        TaskGroupResponse.model_validate(group) for group in groups
     ]
 
     return result
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-async def post_task_group(
+async def post_group(
     body: PostTaskGroupRequest,
     current_user: User = Depends(get_current_user),
     dao: TaskGroupDAO = Depends(get_task_group_dao),
 ) -> TaskGroupResponse:
     """Create a new task group."""
 
-    task_group = await dao.create(current_user.id, **body.model_dump())
+    group = await dao.create(current_user.id, **body.model_dump())
 
-    return TaskGroupResponse.model_validate(task_group)
+    return TaskGroupResponse.model_validate(group)
 
 
 @router.patch("/{group_id}", status_code=status.HTTP_200_OK, responses=RESPONSES_404)
-async def update_task_group(
+async def update_group(
     group_id: uuid.UUID,
     body: PatchTaskGroupRequest,
     current_user: User = Depends(get_current_user),
@@ -56,15 +56,15 @@ async def update_task_group(
 ) -> TaskGroupResponse:
     """Update specified task group."""
 
-    task_group = await dao.get_by_id(current_user.id, group_id)
-    if not task_group:
+    group = await dao.get_by_id(current_user.id, group_id)
+    if not group:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Task group not found"
         )
 
-    task_group = await dao.update(task_group, **body.model_dump(exclude_unset=True))
+    group = await dao.update(group, **body.model_dump(exclude_unset=True))
 
-    return TaskGroupResponse.model_validate(task_group)
+    return TaskGroupResponse.model_validate(group)
 
 
 @router.delete(
@@ -72,7 +72,7 @@ async def update_task_group(
     status_code=status.HTTP_204_NO_CONTENT,
     responses=RESPONSES_404,
 )
-async def delete_task_group(
+async def delete_group(
     group_id: uuid.UUID,
     strategy: Annotated[GroupDeleteStrategy, Query(description="Delete strategy")],
     current_user: User = Depends(get_current_user),
@@ -80,15 +80,15 @@ async def delete_task_group(
 ) -> None:
     """Delete specified task group."""
 
-    task_group = await dao.get_by_id(current_user.id, group_id)
-    if not task_group:
+    group = await dao.get_by_id(current_user.id, group_id)
+    if not group:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Task group not found"
         )
 
     is_cascade = strategy == GroupDeleteStrategy.DELETE_TASKS
 
-    await dao.delete(task_group, cascade=is_cascade)
+    await dao.delete(group, cascade=is_cascade)
 
 
 @router.patch(

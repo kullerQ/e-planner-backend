@@ -7,6 +7,7 @@ from e_planner_backend.web.api import (
     echo,
     groups,
     monitoring,
+    tags,
     users,
 )
 from e_planner_backend.web.dependencies.auth import get_current_user
@@ -26,5 +27,11 @@ api_router.include_router(
     groups.router,
     prefix="/groups",
     tags=["groups"],
+    dependencies=[Depends(get_current_user)],
+)
+api_router.include_router(
+    tags.router,
+    prefix="/tags",
+    tags=["tags"],
     dependencies=[Depends(get_current_user)],
 )

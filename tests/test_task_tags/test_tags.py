@@ -210,6 +210,7 @@ async def test_rename_other_user_tag_returns_404(
         json={"name": "forbidden"},
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json()["detail"] == "Tag not found"
 
 
 async def test_delete_tag_returns_204(
@@ -261,3 +262,4 @@ async def test_delete_other_user_tag_returns_404(
         f"/api/tags/{second_user_tag.id}", headers=auth_headers
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json()["detail"] == "Tag not found"

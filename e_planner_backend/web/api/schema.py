@@ -29,3 +29,6 @@ RESPONSES_400: dict[int | str, dict[str, Any]] = {
 RESPONSES_404: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"model": MessageResponse}
 }
+RESPONSES_409: dict[int | str, dict[str, Any]] = {
+    status.HTTP_409_CONFLICT: {"model": MessageResponse}
+}
