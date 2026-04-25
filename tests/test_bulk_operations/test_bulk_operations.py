@@ -221,7 +221,7 @@ async def test_bulk_add_tags_is_additive(
                 str(first_user_active_tasks[0].id),
                 str(first_user_active_tasks[1].id),
             ],
-            "tagId": str(first_user_tags[0].id),
+            "tagIds": [str(first_user_tags[0].id)],
         },
     )
     assert response.status_code == status.HTTP_200_OK
@@ -242,7 +242,7 @@ async def test_bulk_reapply_tag_has_no_duplicates(
     """
     payload = {
         "taskIds": [str(first_user_active_tasks[0].id)],
-        "tagId": str(first_user_tags[0].id),
+        "tagIds": [str(first_user_tags[0].id)],
     }
     await client.post("/api/tasks/bulk/tags", headers=auth_headers, json=payload)
     response = await client.post(
@@ -269,7 +269,7 @@ async def test_bulk_tag_other_user_tag_returns_404(
         headers=auth_headers,
         json={
             "taskIds": [str(first_user_active_tasks[0].id)],
-            "tagId": str(second_user_tag.id),
+            "tagIds": [str(second_user_tag.id)],
         },
     )
     assert response.status_code == status.HTTP_404_NOT_FOUND
@@ -296,7 +296,7 @@ async def test_bulk_tag_mix_valid_invalid_task_ids(
                 str(first_user_active_tasks[0].id),
                 "00000000-0000-0000-0000-000000000001",
             ],
-            "tagId": str(first_user_tags[0].id),
+            "tagIds": [str(first_user_tags[0].id)],
         },
     )
     assert response.status_code == status.HTTP_200_OK

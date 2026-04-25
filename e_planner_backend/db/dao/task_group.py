@@ -1,17 +1,21 @@
 import uuid
 from collections.abc import Sequence
+from typing import ClassVar
 
 from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from e_planner_backend.db.dao.base import BaseDAO
+from e_planner_backend.db.dao.task import TaskDAO
 from e_planner_backend.db.dependencies import get_db_session
 from e_planner_backend.db.models.task_group import TaskGroup
 
 
 class TaskGroupDAO(BaseDAO[TaskGroup]):
     """Data Access Object for TaskGroup model."""
+
+    UPDATABLE_FIELDS: ClassVar[frozenset[str]] = frozenset({"name", "color_hex"})
 
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session)
@@ -71,12 +75,13 @@ class TaskGroupDAO(BaseDAO[TaskGroup]):
         Ungroup tasks if cascade is False (default).
         Soft delete tasks if cascade is True.
         """
-        if task_group:
-            if cascade:
-                # TODO: Implement task soft deletion strategy
-                pass
-            await self.session.delete(task_group)
-            await self.session.flush()
+        if task_group is None:
+            return
+        if cascade:
+            task_dao = TaskDAO(self.session)
+            await task_dao.soft_delete_by_group(task_group.user_id, task_group.id)
+        await self.session.delete(task_group)
+        await self.session.flush()
 
     async def reorder_groups(
         self, user_id: uuid.UUID, ordered_ids: list[uuid.UUID]

@@ -1,6 +1,6 @@
 """Shared fixtures for task-domain contract tests."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -34,8 +34,6 @@ def task_dates() -> dict[str, datetime]:
         "before_2025_01_01": datetime(2024, 12, 31, 9, 0, tzinfo=UTC),
         "after_2025_01_01": datetime(2025, 1, 2, 9, 0, tzinfo=UTC),
         "today_morning": now.replace(hour=9, minute=0, second=0),
-        "deleted_8_days_ago": now - timedelta(days=8),
-        "deleted_2_days_ago": now - timedelta(days=2),
     }
 
 
@@ -162,8 +160,7 @@ async def first_user_soft_deleted_task(
         title="Archived item",
         status=TaskStatus.IN_PROGRESS,
         priority=TaskPriority.HIGH,
-        deleted_at=task_dates["deleted_2_days_ago"],
-        deleted_auto_at=task_dates["deleted_2_days_ago"] + timedelta(days=7),
+        is_deleted=True,
     )
     dbsession.add(task)
     await dbsession.flush()
@@ -182,9 +179,7 @@ async def first_user_completed_deleted_task(
         title="Completed and deleted",
         status=TaskStatus.COMPLETED,
         priority=TaskPriority.LOW,
-        completed_at=task_dates["deleted_8_days_ago"] + timedelta(hours=1),
-        deleted_at=task_dates["deleted_8_days_ago"],
-        deleted_auto_at=task_dates["deleted_8_days_ago"] + timedelta(days=7),
+        is_deleted=True,
     )
     dbsession.add(task)
     await dbsession.flush()
@@ -213,8 +208,7 @@ async def second_user_tasks(
             title="Other user's deleted task",
             status=TaskStatus.TODO,
             priority=TaskPriority.MEDIUM,
-            deleted_at=task_dates["deleted_2_days_ago"],
-            deleted_auto_at=task_dates["deleted_2_days_ago"] + timedelta(days=7),
+            is_deleted=True,
         ),
     ]
     dbsession.add_all(tasks)

@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, ClassVar
 
 from fastapi import Depends
 from sqlalchemy import select
@@ -9,10 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from e_planner_backend.db.dao.base import BaseDAO
 from e_planner_backend.db.dependencies import get_db_session
 from e_planner_backend.db.models.tag import Tag
+from e_planner_backend.db.models.task_tag import TaskTag
 
 
 class TagDAO(BaseDAO[Tag]):
     """Data Access Object for Tag model."""
+
+    UPDATABLE_FIELDS: ClassVar[frozenset[str]] = frozenset({"name"})
 
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session)
@@ -36,6 +39,35 @@ class TagDAO(BaseDAO[Tag]):
             stmt = stmt.with_for_update()
         result = await self.session.execute(stmt)
         return result.scalars().all()
+
+    async def get_all_by_task_id(
+        self, user_id: uuid.UUID, task_id: uuid.UUID
+    ) -> Sequence[Tag]:
+        """Get all tags for a task."""
+        stmt = (
+            select(Tag)
+            .join(TaskTag)
+            .where(TaskTag.task_id == task_id, Tag.user_id == user_id)
+        )
+        result = await self.session.execute(stmt)
+        return result.scalars().all()
+
+    async def get_by_task_ids(
+        self, user_id: uuid.UUID, task_ids: Sequence[uuid.UUID]
+    ) -> dict[uuid.UUID, list[Tag]]:
+        """Return a mapping of {task_id: [Tag, ...]} for multiple tasks in one query."""
+        if not task_ids:
+            return {}
+        stmt = (
+            select(TaskTag.task_id, Tag)
+            .join(Tag, Tag.id == TaskTag.tag_id)
+            .where(TaskTag.task_id.in_(task_ids), Tag.user_id == user_id)
+        )
+        result = await self.session.execute(stmt)
+        mapping: dict[uuid.UUID, list[Tag]] = {task_id: [] for task_id in task_ids}
+        for task_id, tag in result.all():
+            mapping[task_id].append(tag)
+        return mapping
 
     async def create(self, user_id: uuid.UUID, name: str) -> Tag:
         """Create a new tag."""

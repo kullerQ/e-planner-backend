@@ -1,5 +1,5 @@
 import uuid
-from typing import Any
+from typing import Any, ClassVar
 
 from fastapi import Depends
 from sqlalchemy import select
@@ -12,6 +12,10 @@ from e_planner_backend.db.models.user import User
 
 class UserDAO(BaseDAO[User]):
     """Data Access Object for User model."""
+
+    UPDATABLE_FIELDS: ClassVar[frozenset[str]] = frozenset(
+        {"name", "email", "hashed_password", "preferences", "avatar_url"}
+    )
 
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session)

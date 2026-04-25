@@ -1,9 +1,10 @@
 import re
+import uuid
 from typing import Annotated, Any
 
 from fastapi import status
 from pydantic import BaseModel
-from pydantic.functional_validators import AfterValidator
+from pydantic.functional_validators import AfterValidator, BeforeValidator
 
 _COLOR_HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
@@ -14,7 +15,15 @@ def _validate_color_hex(value: str) -> str:
     return value.upper()
 
 
+def _parse_null_string(value: str | uuid.UUID | None) -> str | uuid.UUID | None:
+    """Convert string 'null' to actual None."""
+    if isinstance(value, str) and value.lower() == "null":
+        return None
+    return value
+
+
 ColorHex = Annotated[str, AfterValidator(_validate_color_hex)]
+NullableUUID = Annotated[uuid.UUID | None, BeforeValidator(_parse_null_string)]
 
 
 class MessageResponse(BaseModel):

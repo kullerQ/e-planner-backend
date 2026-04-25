@@ -1,9 +1,13 @@
 """Global shared fixtures for backend test suite."""
 
+import asyncio
 from collections.abc import AsyncGenerator
+from pathlib import Path
 from typing import Any
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
@@ -20,6 +24,20 @@ from e_planner_backend.services.auth import create_access_token
 from e_planner_backend.services.security import hash_password
 from e_planner_backend.settings import settings
 from e_planner_backend.web.application import get_app
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_ALEMBIC_INI_PATH = _PROJECT_ROOT / "alembic.ini"
+
+
+def _run_alembic_upgrade() -> None:
+    """Run Alembic migrations to ``head`` against the test database."""
+    alembic_cfg = Config(str(_ALEMBIC_INI_PATH))
+    alembic_cfg.set_main_option(
+        "script_location",
+        str(_PROJECT_ROOT / "e_planner_backend" / "db" / "migrations"),
+    )
+    command.upgrade(alembic_cfg, "head")
+
 
 pytest_plugins = ("tests.fixtures.task_domain",)
 
@@ -41,16 +59,18 @@ async def _engine(anyio_backend: Any) -> AsyncGenerator[AsyncEngine]:
 
     :yield: new engine.
     """
-    from e_planner_backend.db.meta import meta
     from e_planner_backend.db.models import load_all_models
 
     load_all_models()
 
     await create_database()
 
+    # Run Alembic migrations so triggers and any non-metadata DDL are applied.
+    # Alembic env.py drives its own asyncio.run(), so execute it in a worker
+    # thread to avoid nesting event loops with the pytest-asyncio loop.
+    await asyncio.to_thread(_run_alembic_upgrade)
+
     engine = create_async_engine(str(settings.db_url))
-    async with engine.begin() as conn:
-        await conn.run_sync(meta.create_all)
 
     try:
         yield engine
