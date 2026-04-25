@@ -2,6 +2,7 @@ from fastapi import Depends
 from fastapi.routing import APIRouter
 
 from e_planner_backend.web.api import (
+    activity,
     auth,
     docs,
     echo,
@@ -40,5 +41,11 @@ api_router.include_router(
     tasks.router,
     prefix="/tasks",
     tags=["tasks"],
+    dependencies=[Depends(get_current_user)],
+)
+api_router.include_router(
+    activity.router,
+    prefix="/activity",
+    tags=["activity"],
     dependencies=[Depends(get_current_user)],
 )
