@@ -7,6 +7,7 @@ from e_planner_backend.web.api import (
     docs,
     echo,
     groups,
+    jobs,
     monitoring,
     tags,
     tasks,
@@ -47,5 +48,11 @@ api_router.include_router(
     activity.router,
     prefix="/activity",
     tags=["activity"],
+    dependencies=[Depends(get_current_user)],
+)
+api_router.include_router(
+    jobs.router,
+    prefix="/jobs",
+    tags=["jobs"],
     dependencies=[Depends(get_current_user)],
 )

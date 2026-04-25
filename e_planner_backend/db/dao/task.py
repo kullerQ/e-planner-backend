@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any, ClassVar, cast
 
 from fastapi import Depends
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -327,6 +327,18 @@ class TaskDAO:
             delete(Task).where(
                 Task.user_id == user_id,
                 Task.is_deleted.is_(True),
+            )
+        )
+        await self.session.flush()
+        return cast("CursorResult[Any]", result).rowcount
+
+    async def hard_delete_due_for_purge(self) -> int:
+        """Hard-delete soft-deleted tasks whose retention window has expired."""
+        result = await self.session.execute(
+            delete(Task).where(
+                Task.is_deleted.is_(True),
+                Task.deleted_auto_at.is_not(None),
+                Task.deleted_auto_at <= func.now(),
             )
         )
         await self.session.flush()

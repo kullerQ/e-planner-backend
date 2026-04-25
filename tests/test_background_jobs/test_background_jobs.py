@@ -30,6 +30,7 @@ async def test_job_hard_deletes_tasks_with_deleted_auto_at_due(
         title="due for purge",
         status=TaskStatus.TODO,
         priority=TaskPriority.MEDIUM,
+        is_deleted=True,
         deleted_at=datetime.now(UTC) - timedelta(days=10),
         deleted_auto_at=datetime.now(UTC) - timedelta(seconds=5),
     )
@@ -61,6 +62,7 @@ async def test_job_preserves_tasks_not_due_for_purge(
         title="not yet due",
         status=TaskStatus.TODO,
         priority=TaskPriority.MEDIUM,
+        is_deleted=True,
         deleted_at=datetime.now(UTC) - timedelta(days=1),
         deleted_auto_at=datetime.now(UTC) + timedelta(days=2),
     )
@@ -123,6 +125,7 @@ async def test_job_uses_own_async_sessionlocal(
         title="session-isolation",
         status=TaskStatus.TODO,
         priority=TaskPriority.LOW,
+        is_deleted=True,
         deleted_at=datetime.now(UTC) - timedelta(days=8),
         deleted_auto_at=datetime.now(UTC) - timedelta(hours=1),
     )

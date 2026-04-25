@@ -11,13 +11,17 @@ from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
 
-from e_planner_backend.db.dependencies import get_db_session
+from e_planner_backend.db.dependencies import (
+    get_db_session,
+    get_db_session_factory,
+)
 from e_planner_backend.db.models.user import User
 from e_planner_backend.db.utils import create_database, drop_database
 from e_planner_backend.services.auth import create_access_token
@@ -80,23 +84,40 @@ async def _engine(anyio_backend: Any) -> AsyncGenerator[AsyncEngine]:
 
 
 @pytest.fixture
-async def dbsession(
+async def _dbconnection(
     _engine: AsyncEngine,
-) -> AsyncGenerator[AsyncSession]:
+) -> AsyncGenerator[AsyncConnection]:
     """
-    Get session to database.
+    Yield a transaction-scoped connection shared across the test.
 
-    Fixture that returns a SQLAlchemy session with a SAVEPOINT, and the rollback to it
-    after the test completes.
+    The outer transaction is rolled back after the test completes, undoing
+    every change made by both request- and job-scoped sessions opened on
+    top of it.
 
     :param _engine: current engine.
-    :yields: async session.
+    :yields: async connection with an open outer transaction.
     """
     connection = await _engine.connect()
     trans = await connection.begin()
+    try:
+        yield connection
+    finally:
+        await trans.rollback()
+        await connection.close()
 
+
+@pytest.fixture
+async def dbsession(
+    _dbconnection: AsyncConnection,
+) -> AsyncGenerator[AsyncSession]:
+    """
+    Get a request-scoped session bound to the shared test connection.
+
+    :param _dbconnection: shared connection wrapping the test transaction.
+    :yields: async session.
+    """
     session_maker = async_sessionmaker(
-        connection,
+        _dbconnection,
         expire_on_commit=False,
     )
     session = session_maker()
@@ -105,13 +126,12 @@ async def dbsession(
         yield session
     finally:
         await session.close()
-        await trans.rollback()
-        await connection.close()
 
 
 @pytest.fixture
 def fastapi_app(
     dbsession: AsyncSession,
+    _dbconnection: AsyncConnection,
 ) -> FastAPI:
     """
     Fixture for creating FastAPI app.
@@ -120,6 +140,14 @@ def fastapi_app(
     """
     application = get_app()
     application.dependency_overrides[get_db_session] = lambda: dbsession
+
+    job_session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
+        _dbconnection,
+        expire_on_commit=False,
+    )
+    application.dependency_overrides[get_db_session_factory] = lambda: (
+        job_session_factory
+    )
     return application
 
 
