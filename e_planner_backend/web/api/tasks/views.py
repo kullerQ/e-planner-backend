@@ -104,7 +104,9 @@ async def post_tasks(
     """Create a new task."""
 
     group_id = body.group_id
-    if group_id is None or not await group_dao.get_by_id(current_user.id, group_id):
+    if group_id is not None and not await group_dao.get_by_id(
+        current_user.id, group_id
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Group not found",
@@ -138,8 +140,11 @@ async def update_task(
             status_code=status.HTTP_404_NOT_FOUND, detail="Task not found"
         )
 
-    group_id = body.group_id
-    if group_id is None or not await group_dao.get_by_id(current_user.id, group_id):
+    if (
+        "group_id" in body.model_fields_set
+        and body.group_id is not None
+        and not await group_dao.get_by_id(current_user.id, body.group_id)
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Group not found",
@@ -214,7 +219,9 @@ async def bulk_update_group(
     )
 
     group_id = body.group_id
-    if group_id is None or not await group_dao.get_by_id(current_user.id, group_id):
+    if group_id is not None and not await group_dao.get_by_id(
+        current_user.id, group_id
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Group not found"
         )
