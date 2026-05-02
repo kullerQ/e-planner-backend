@@ -167,12 +167,12 @@ async def update_task(
     status_code=status.HTTP_204_NO_CONTENT,
     responses=RESPONSES_404,
 )
-async def delete_task(
+async def soft_delete_task(
     task_id: uuid.UUID,
     current_user: User = Depends(get_current_user),
     dao: TaskDAO = Depends(get_task_dao),
 ) -> None:
-    """Delete specified task."""
+    """Soft delete specified task."""
 
     task: Task | None = await dao.get_active_by_id(current_user.id, task_id)
     if task is None:
@@ -181,6 +181,27 @@ async def delete_task(
         )
 
     await dao.soft_delete(task)
+
+
+@router.delete(
+    "/{task_id}/permanent",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=RESPONSES_404,
+)
+async def hard_delete_task(
+    task_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    dao: TaskDAO = Depends(get_task_dao),
+) -> None:
+    """Hard delete specified task."""
+
+    task: Task | None = await dao.get_deleted_by_id(current_user.id, task_id)
+    if task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Task not found"
+        )
+
+    await dao.hard_delete(task)
 
 
 @router.post(

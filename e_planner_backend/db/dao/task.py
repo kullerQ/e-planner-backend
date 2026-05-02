@@ -232,8 +232,9 @@ class TaskDAO:
 
     async def hard_delete(self, task: Task) -> None:
         """Permanently delete a task from the database."""
-        await self.session.delete(task)
-        await self.session.flush()
+        if task.is_deleted:
+            await self.session.delete(task)
+            await self.session.flush()
 
     async def restore(self, task: Task) -> Task:
         """Restore a soft-deleted task."""
