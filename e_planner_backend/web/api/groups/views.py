@@ -9,6 +9,7 @@ from e_planner_backend.enums import GroupDeleteStrategy
 from e_planner_backend.web.api.groups.schema import (
     PatchTaskGroupRequest,
     PostTaskGroupRequest,
+    TaskGroupBulkDeleteRequest,
     TaskGroupReorderRequest,
     TaskGroupResponse,
 )
@@ -116,3 +117,20 @@ async def batch_reorder_groups(
         ) from e
 
     return [TaskGroupResponse.model_validate(g) for g in reordered]
+
+
+@router.post(
+    "/batch/delete",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=RESPONSES_400,
+)
+async def batch_delete_groups(
+    body: TaskGroupBulkDeleteRequest,
+    current_user: User = Depends(get_current_user),
+    dao: TaskGroupDAO = Depends(get_task_group_dao),
+) -> None:
+    """Bulk delete multiple task groups."""
+
+    is_cascade = body.strategy == GroupDeleteStrategy.DELETE_TASKS
+
+    await dao.bulk_delete(current_user.id, body.group_ids, cascade=is_cascade)

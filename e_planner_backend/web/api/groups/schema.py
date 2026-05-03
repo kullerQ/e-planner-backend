@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
+from e_planner_backend.enums import GroupDeleteStrategy
 from e_planner_backend.web.api.schema import ColorHex
 
 
@@ -75,4 +76,22 @@ class TaskGroupReorderRequest(BaseModel):
     def _unique(self) -> TaskGroupReorderRequest:
         if len(set(self.ordered_ids)) != len(self.ordered_ids):
             raise ValueError("ordered_ids must be unique")
+        return self
+
+
+class TaskGroupBulkDeleteRequest(BaseModel):
+    """Request model for bulk task group delete."""
+
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
+
+    group_ids: list[uuid.UUID]
+    strategy: GroupDeleteStrategy = GroupDeleteStrategy.UNGROUP
+
+    @model_validator(mode="after")
+    def _unique(self) -> TaskGroupBulkDeleteRequest:
+        if len(set(self.group_ids)) != len(self.group_ids):
+            raise ValueError("group_ids must be unique")
         return self
