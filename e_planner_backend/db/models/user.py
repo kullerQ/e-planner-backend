@@ -12,6 +12,7 @@ DEFAULT_PREFERENCES = {
     "defaultStatus": "todo",
     "weekStartsOn": "monday",
     "dashboardLayout": [],
+    "language": "en-US",
 }
 
 
@@ -30,6 +31,7 @@ class User(Base, TimestampMixin):
         default=lambda: copy.deepcopy(DEFAULT_PREFERENCES),
         server_default=text(
             """'{"defaultPriority": "medium", "defaultStatus": "todo","""
-            """ "weekStartsOn": "monday", "dashboardLayout": []}'::jsonb"""
+            """ "weekStartsOn": "monday", "dashboardLayout": [],"""
+            """ "language": "en-US"}'::jsonb"""
         ),
     )

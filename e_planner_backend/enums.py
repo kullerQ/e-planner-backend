@@ -32,3 +32,10 @@ class GroupDeleteStrategy(StrEnum):
 
     UNGROUP = "ungroup"
     DELETE_TASKS = "delete_tasks"
+
+
+class LanguageCode(StrEnum):
+    """Language code enum."""
+
+    EN = "en-US"
+    PL = "pl-PL"

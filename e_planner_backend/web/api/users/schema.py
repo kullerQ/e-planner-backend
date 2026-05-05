@@ -7,7 +7,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from pydantic.alias_generators import to_camel
 
-from e_planner_backend.enums import TaskPriority, TaskStatus, WeekStartsOn
+from e_planner_backend.enums import LanguageCode, TaskPriority, TaskStatus, WeekStartsOn
 
 
 class _DashboardWidget(BaseModel):
@@ -39,6 +39,7 @@ class _UserPreferences(BaseModel):
     default_status: TaskStatus
     week_starts_on: WeekStartsOn
     dashboard_layout: list[_DashboardWidget]
+    language: LanguageCode = LanguageCode.EN
 
 
 class UserProfileResponse(BaseModel):
@@ -95,6 +96,7 @@ class UpdatePreferencesRequest(BaseModel):
     default_status: TaskStatus | None = None
     week_starts_on: WeekStartsOn | None = None
     dashboard_layout: list[_DashboardWidget] | None = None
+    language: LanguageCode | None = None
 
 
 class UploadAvatarResponse(BaseModel):
