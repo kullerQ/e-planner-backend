@@ -142,3 +142,12 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+# Project-specific heavy/non-runtime files
+.ruff_cache/
+tests/
+.ai/
+agent-transcripts/
+.env*
+README.md
+PROJECT_STRUCTURE.md
