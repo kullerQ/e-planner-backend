@@ -1,162 +1,138 @@
-# e_planner_backend
+# E-Planner Backend
 
-This project was generated using fastapi_template.
+Modern backend API for E-Planner, built with FastAPI and async SQLAlchemy.
+It provides authentication and domain APIs for users, groups, tags, tasks, activity history, and background jobs.
 
-## UV
+## Features
 
-This project uses uv. It's a modern dependency management
-tool.
+- JWT authentication (register/login)
+- User profile endpoints
+- Task groups, task tags, and task CRUD flows
+- Activity history endpoints
+- Background jobs API
+- OpenAPI docs via Swagger and ReDoc
 
-To run the project use this set of commands:
+## Tech Stack
+
+- Python 3.13
+- FastAPI + Uvicorn
+- SQLAlchemy (async) + Alembic
+- PostgreSQL + asyncpg
+- Pydantic Settings
+- `uv` for environment and dependency management
+- Ruff + MyPy (strict mode)
+
+## Prerequisites
+
+- Python 3.13+
+- Docker (for local PostgreSQL or Compose workflow)
+- `uv` installed
+
+## Quick Start (Local)
 
 ```bash
 uv sync --locked
+```
+
+Create `.env` with at least:
+
+```bash
+E_PLANNER_BACKEND_HOST=127.0.0.1
+E_PLANNER_BACKEND_PORT=8000
+E_PLANNER_BACKEND_RELOAD=True
+E_PLANNER_BACKEND_ENVIRONMENT=dev
+
+E_PLANNER_BACKEND_DB_HOST=localhost
+E_PLANNER_BACKEND_DB_PORT=5432
+E_PLANNER_BACKEND_DB_USER=e_planner_backend
+E_PLANNER_BACKEND_DB_PASS=e_planner_backend
+E_PLANNER_BACKEND_DB_BASE=e_planner_backend
+
+E_PLANNER_BACKEND_AUTH__JWT_ALGORITHM=HS256
+E_PLANNER_BACKEND_AUTH__JWT_SECRET_KEY=replace_with_long_random_secret
+E_PLANNER_BACKEND_AUTH__SECURE_COOKIE=False
+```
+
+Start Postgres (example):
+
+```bash
+docker run --name e-planner-db -p 5432:5432 -e POSTGRES_PASSWORD=e_planner_backend -e POSTGRES_USER=e_planner_backend -e POSTGRES_DB=e_planner_backend postgres:18.1-bookworm
+```
+
+Run DB migrations and start API:
+
+```bash
+uv run alembic upgrade head
 uv run -m e_planner_backend
 ```
 
-This will start the server on the configured host.
+API URL: [http://localhost:8000](http://localhost:8000)
 
-You can find swagger documentation at `/api/docs`.
+## API Documentation
 
-You can read more about uv here: https://docs.astral.sh/ruff/
+- Swagger UI: [http://localhost:8000/api/docs](http://localhost:8000/api/docs)
+- ReDoc: [http://localhost:8000/api/redoc](http://localhost:8000/api/redoc)
+- OpenAPI JSON: [http://localhost:8000/api/openapi.json](http://localhost:8000/api/openapi.json)
 
-## Docker
-
-You can start the project with docker using this command:
-
-```bash
-docker-compose up --build
-```
-
-If you want to develop in docker with autoreload and exposed ports add `-f deploy/docker-compose.dev.yml` to your docker command.
-Like this:
+## Scripts
 
 ```bash
-docker-compose -f docker-compose.yml -f deploy/docker-compose.dev.yml --project-directory . up --build
+uv run ruff check . --fix   # lint and auto-fix
+uv run mypy --strict .      # strict type checking
+uv run pytest -vv .         # run test suite
+uv run pre-commit install   # install git hooks
 ```
 
-This command exposes the web application on port 8000, mounts current directory and enables autoreload.
+## Docker Compose
 
-But you have to rebuild image every time you modify `uv.lock` or `pyproject.toml` with this command:
+This repository compose file runs backend services only (API + DB + migrator).
+Frontend must run separately and join the same shared Docker network.
+
+Create the shared network once (or use your existing one):
 
 ```bash
-docker-compose build
+docker network create eplanner-shared-network
 ```
 
-## Project structure
+Run backend stack:
 
 ```bash
-$ tree "e_planner_backend"
-e_planner_backend
-├── conftest.py  # Fixtures for all tests.
-├── db  # module contains db configurations
-│   ├── dao  # Data Access Objects. Contains different classes to interact with database.
-│   └── models  # Package contains different models for ORMs.
-├── __main__.py  # Startup script. Starts uvicorn.
-├── services  # Package for different external services such as rabbit or redis etc.
-├── settings.py  # Main configuration settings for project.
-├── static  # Static content.
-├── tests  # Tests for project.
-└── web  # Package contains web server. Handlers, startup config.
-    ├── api  # Package with all handlers.
-    │   └── router.py  # Main router.
-    ├── application.py  # FastAPI application configuration.
-    └── lifespan.py  # Contains actions to perform on startup and shutdown.
+docker compose up --build
 ```
 
-## Configuration
+Expected backend ports:
+- Backend API: `8000`
+- PostgreSQL: `5432`
 
-This application can be configured with environment variables.
-
-You can create `.env` file in the root directory and place all
-environment variables here. 
-
-All environment variables should start with "E_PLANNER_BACKEND_" prefix.
-
-For example if you see in your "e_planner_backend/settings.py" a variable named like
-`random_parameter`, you should provide the "E_PLANNER_BACKEND_RANDOM_PARAMETER" 
-variable to configure the value. This behaviour can be changed by overriding `env_prefix` property
-in `e_planner_backend.settings.Settings.Config`.
-
-An example of .env file:
-```bash
-E_PLANNER_BACKEND_RELOAD="True"
-E_PLANNER_BACKEND_PORT="8000"
-E_PLANNER_BACKEND_ENVIRONMENT="dev"
-```
-
-You can read more about BaseSettings class here: https://pydantic-docs.helpmanual.io/usage/settings/
-
-## Pre-commit
-
-To install pre-commit simply run inside the shell:
-```bash
-pre-commit install
-```
-
-pre-commit is very useful to check your code before publishing it.
-It's configured using .pre-commit-config.yaml file.
-
-By default it runs:
-* mypy (validates types);
-* ruff (spots possible bugs);
-
-
-You can read more about pre-commit here: https://pre-commit.com/
+Network notes:
+- Backend joins `SHARED_BACKEND_NETWORK` (default: `eplanner-shared-network`).
+- Frontend container must also join the same network.
+- Frontend API URL in that network should typically target `http://backend:8000/api`.
 
 ## Migrations
 
-If you want to migrate your database, you should run following commands:
 ```bash
-# To run all migrations until the migration with revision_id.
-alembic upgrade "<revision_id>"
-
-# To perform all pending migrations.
-alembic upgrade "head"
+uv run alembic upgrade head                              # apply all pending migrations
+uv run alembic downgrade <revision_id>                   # downgrade to specific revision
+uv run alembic downgrade base                            # rollback everything
+uv run alembic revision --autogenerate -m "desc change" # generate migration
 ```
 
-### Reverting migrations
+## Project Structure
 
-If you want to revert migrations, you should run:
-```bash
-# revert all migrations up to: revision_id.
-alembic downgrade <revision_id>
-
-# Revert everything.
- alembic downgrade base
+```text
+e_planner_backend/
+  db/            # SQLAlchemy models, DAO layer, migrations
+  services/      # auth/security/storage and domain services
+  web/
+    api/         # API routers and schemas
+    application.py
+  settings.py    # environment-driven app settings
+tests/           # unit and integration tests
 ```
 
-### Migration generation
+## Development Notes
 
-To generate migrations you should run:
-```bash
-# For automatic change detection.
-alembic revision --autogenerate
-
-# For empty file generation.
-alembic revision
-```
-
-
-## Running tests
-
-If you want to run it in docker, simply run:
-
-```bash
-docker-compose run --build --rm api pytest -vv .
-docker-compose down
-```
-
-For running tests on your local machine.
-1. you need to start a database.
-
-I prefer doing it with docker:
-```
-docker run -p "5432:5432" -e "POSTGRES_PASSWORD=e_planner_backend" -e "POSTGRES_USER=e_planner_backend" -e "POSTGRES_DB=e_planner_backend" postgres:18.1-bookworm
-```
-
-
-2. Run the pytest.
-```bash
-pytest -vv .
-```
+- Environment variables use the `E_PLANNER_BACKEND_` prefix.
+- Nested settings use `__` (example: `E_PLANNER_BACKEND_AUTH__JWT_SECRET_KEY`).
+- Keep secrets out of git (`.env` should stay local).

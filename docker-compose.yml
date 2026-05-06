@@ -23,6 +23,8 @@ services:
       E_PLANNER_BACKEND_DB_BASE: e_planner_backend
     ports:
       - "8000:8000"
+    networks:
+      - shared_backend_network
 
   db:
     image: postgres:18.1-bookworm
@@ -50,21 +52,13 @@ services:
       db:
         condition: service_healthy
 
-  frontend:
-    image: e-planner-frontend:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "${FRONTEND_PORT:-3000}:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://backend:8000/api}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
-      API_DEBUG_LOGS: ${API_DEBUG_LOGS:-false}
-      NEXT_PUBLIC_API_DEBUG_LOGS: ${API_DEBUG_LOGS:-false}
-    command: >
-      sh -c "echo [frontend] NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL && node server.js"
-
 volumes:
   e_planner_backend-db-data:
     name: e_planner_backend-db-data
+
+networks:
+  # Shared network placeholder: frontend and backend must join the same network.
+  # Create it once if needed: docker network create eplanner-shared-network
+  shared_backend_network:
+    external: true
+    name: ${SHARED_BACKEND_NETWORK:-eplanner-shared-network}
