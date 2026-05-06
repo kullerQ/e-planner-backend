@@ -90,6 +90,7 @@ class Settings(BaseSettings):
         env_prefix="E_PLANNER_BACKEND_",
         env_nested_delimiter="__",
         env_file_encoding="utf-8",
+        extra="ignore",
     )
 
 
