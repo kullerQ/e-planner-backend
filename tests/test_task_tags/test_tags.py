@@ -2,6 +2,7 @@ from httpx import AsyncClient
 from starlette import status
 
 from e_planner_backend.db.models.tag import Tag
+from e_planner_backend.db.models.task import Task
 
 
 async def test_get_tags_returns_all_user_tags(
@@ -234,12 +235,14 @@ async def test_delete_tag_cascades_task_tags(
     client: AsyncClient,
     auth_headers: dict[str, str],
     first_user_tags: list[Tag],
+    first_user_task_with_tags: Task,
 ) -> None:
     """Verify deleting tag removes tag relations without error.
 
     :param client: Async HTTP client for API calls.
     :param auth_headers: Authorization headers for the first user.
     :param first_user_tags: Seeded tags for the first user.
+    :param first_user_task_with_tags: Task with both tags attached.
     """
     response = await client.delete(
         f"/api/tags/{first_user_tags[1].id}", headers=auth_headers

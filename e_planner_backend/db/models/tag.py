@@ -26,4 +26,6 @@ class Tag(Base, TimestampMixin):
     )
     name: Mapped[str] = mapped_column(String(100), nullable=False)
 
-    task_tags: Mapped[list[TaskTag]] = relationship("TaskTag", back_populates="tag")
+    task_tags: Mapped[list[TaskTag]] = relationship(
+        "TaskTag", back_populates="tag", cascade="all, delete-orphan"
+    )
