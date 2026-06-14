@@ -37,7 +37,7 @@ services:
       - "5432:5432"
     volumes:
       - e_planner_backend-db-data:/var/lib/postgresql
-    restart: always
+    restart: unless-stopped
     healthcheck:
       test: pg_isready -U e_planner_backend
       interval: 2s
