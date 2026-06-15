@@ -130,9 +130,3 @@ e_planner_backend/
   settings.py    # environment-driven app settings
 tests/           # unit and integration tests
 ```
-
-## Development Notes
-
-- Environment variables use the `E_PLANNER_BACKEND_` prefix.
-- Nested settings use `__` (example: `E_PLANNER_BACKEND_AUTH__JWT_SECRET_KEY`).
-- Keep secrets out of git (`.env` should stay local).
